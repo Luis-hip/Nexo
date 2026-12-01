@@ -26,7 +26,14 @@ describe('TOTP y cifrado', () => {
     const c = cifrar(config, 'SECRETO');
     expect(c).not.toContain('SECRETO');
     expect(descifrar(config, c)).toBe('SECRETO');
-    const roto = c.slice(0, -2) + (c.endsWith('A') ? 'BB' : 'AA');
+    // Se cambia el PRIMER carácter del texto cifrado (`v1.<iv>.<etiqueta>.<cifrado>`): en base64 sus
+    // 6 bits son todos datos. Cambiar los últimos podía tocar solo bits de relleno, el mensaje no
+    // cambiaba y la prueba fallaba de vez en cuando.
+    const partes = c.split('.');
+    const datos = partes[3] ?? '';
+    partes[3] = (datos.startsWith('A') ? 'B' : 'A') + datos.slice(1);
+    const roto = partes.join('.');
+    expect(roto).not.toBe(c);
     expect(() => descifrar(config, roto)).toThrow();
   });
 });
