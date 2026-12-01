@@ -7,6 +7,7 @@ import {
   Bell,
   KanbanSquare,
   Users,
+  UsersRound,
   Crown,
   User,
   Eye,
@@ -173,12 +174,7 @@ export function PublicoLayout() {
           aria-label="Menú"
         >
           <nav className="flex flex-col" aria-label="Menú móvil" onClick={() => setAbierto(false)}>
-            {[
-              ...nav,
-              ['/para-quien', 'Para quién'],
-              ['/acerca', 'Acerca de'],
-              ['/contacto', 'Contacto'],
-            ].map(([r = '/', t]) => (
+            {[...nav, ['/acerca', 'Acerca de'], ['/contacto', 'Contacto']].map(([r = '/', t]) => (
               <Link
                 key={r}
                 to={r}
@@ -234,7 +230,7 @@ export function PublicoLayout() {
                 ['/caracteristicas', 'Características'],
                 ['/como-funciona', 'Cómo funciona'],
                 ['/caracteristicas#caracteristicas-whatsapp', 'WhatsApp'],
-                ['/para-quien', 'Para quién'],
+                ['/caracteristicas#caracteristicas-para-quien', 'Para quién'],
               ].map(([r = '/', t]) => (
                 <li key={r}>
                   <Link to={r} className={enlace}>
@@ -575,7 +571,7 @@ export function Landing() {
             return (
               <Link
                 key={h as string}
-                to={`/para-quien#${h}`}
+                to="/caracteristicas#caracteristicas-para-quien"
                 className="rounded-[12px] border border-line p-5 hover:border-line-strong"
               >
                 <Ic className="size-6 text-brand" aria-hidden />
@@ -663,7 +659,8 @@ interface Caracteristica {
   /** 2 o 3 frases: qué es, qué hace por ti y un ejemplo corto, sin jerga. */
   texto: string;
   extra?: ReactNode;
-  visual: ReactNode;
+  /** Sin visual, el contenido usa todo el ancho del panel. */
+  visual?: ReactNode;
 }
 
 /** Lo que antes era la página «/whatsapp-info»: qué se avisa, cuándo y con qué controles. */
@@ -684,6 +681,51 @@ const DETALLE_WHATSAPP: [typeof Flag, string, string][] = [
     Moon,
     'Horas de silencio',
     'Fuera del horario que elija el equipo no sale nada: los avisos esperan.',
+  ],
+];
+
+/** Lo que antes era la página «/para-quien»: qué hace cada perfil. */
+const PERFILES: [typeof User, string, string[]][] = [
+  [
+    User,
+    'Trabajo en solitario',
+    [
+      'Tareas y calendario propios',
+      'Mini Hill Chart personal',
+      'Crear o unirse a un equipo cuando quieras',
+    ],
+  ],
+  [
+    Crown,
+    'Líder',
+    [
+      'Proponer tareas y asignarlas',
+      'Planear, iniciar y cerrar sprints',
+      'Reportes completos y exportación',
+      'Revisar y enviar avisos de WhatsApp',
+      'Gestionar miembros e invitados',
+    ],
+  ],
+  [
+    Users,
+    'Integrante',
+    [
+      'Ejecutar y actualizar tus tareas',
+      'Votar las propuestas del líder',
+      'Chat del equipo, de tareas y directo',
+      'Participar en la retrospectiva',
+      'Leer reportes',
+    ],
+  ],
+  [
+    Eye,
+    'Invitado',
+    [
+      'Ver las tareas compartidas',
+      'Comentar y usar su chat',
+      'Canal de Invitados',
+      'Acceso con caducidad',
+    ],
   ],
 ];
 
@@ -785,6 +827,41 @@ const CARACTERISTICAS: Caracteristica[] = [
       <MiniLista items={['Completadas · 9 de 14', 'A tiempo · 7 de 9', 'Sprint 2 · 12 de 14']} />
     ),
   },
+  {
+    // Antes era una página aparte (/para-quien); se agrupó aquí, igual que WhatsApp.
+    clave: 'para-quien',
+    icono: UsersRound,
+    titulo: 'Para quién',
+    texto:
+      'Nexo se adapta a tu rol: cada persona ve lo que necesita para su trabajo, y puede tener un rol distinto en cada equipo. Sirve para trabajar solo o en equipo. Ejemplo: eres líder del proyecto de tu equipo e integrante en el de otra materia.',
+    extra: (
+      <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {PERFILES.map(([I, t, lista]) => (
+            <section key={t} className="rounded-[12px] border border-line p-4">
+              <h3 className="flex items-center gap-2 font-semibold text-fg">
+                <I className="size-5 text-brand" aria-hidden /> {t}
+              </h3>
+              <ul className="mt-2 space-y-1.5">
+                {lista.map((x) => (
+                  <li key={x} className="flex gap-2 text-sm">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok-text" aria-hidden />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <Link
+          to="/registro"
+          className="inline-flex items-center gap-1 text-sm font-medium text-brand"
+        >
+          Crear cuenta <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
+    ),
+  },
 ];
 
 const PREFIJO_ANCLA = 'caracteristicas-';
@@ -834,12 +911,17 @@ export function Caracteristicas() {
             abierto={abierto === clave}
             onCambiar={(v) => cambiar(clave, v)}
           >
-            <div className="grid items-start gap-6 pt-1 pb-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+            <div
+              className={cx(
+                'grid items-start gap-6 pt-1 pb-4',
+                !!visual && 'lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]',
+              )}
+            >
               <div className="space-y-4">
                 <p className="max-w-prose text-base leading-relaxed text-fg">{texto}</p>
                 {extra}
               </div>
-              <div>{visual}</div>
+              {!!visual && <div>{visual}</div>}
             </div>
           </Acordeon>
         ))}
@@ -925,86 +1007,6 @@ export function ComoFunciona() {
       >
         Empezar gratis <ArrowRight className="size-4" aria-hidden />
       </Link>
-    </Pagina>
-  );
-}
-
-export function ParaQuien() {
-  const perfiles: [string, typeof User, string, string[]][] = [
-    [
-      'solitario',
-      User,
-      'Trabajo en solitario',
-      [
-        'Tareas y calendario propios',
-        'Mini Hill Chart personal',
-        'Crear o unirse a un equipo cuando quieras',
-      ],
-    ],
-    [
-      'lider',
-      Crown,
-      'Líder',
-      [
-        'Proponer tareas y asignarlas',
-        'Planear, iniciar y cerrar sprints',
-        'Reportes completos y exportación',
-        'Revisar y enviar avisos de WhatsApp',
-        'Gestionar miembros e invitados',
-      ],
-    ],
-    [
-      'integrante',
-      Users,
-      'Integrante',
-      [
-        'Ejecutar y actualizar tus tareas',
-        'Votar las propuestas del líder',
-        'Chat del equipo, de tareas y directo',
-        'Participar en la retrospectiva',
-        'Leer reportes',
-      ],
-    ],
-    [
-      'invitado',
-      Eye,
-      'Invitado',
-      [
-        'Ver las tareas compartidas',
-        'Comentar y usar su chat',
-        'Canal de Invitados',
-        'Acceso con caducidad',
-      ],
-    ],
-  ];
-  return (
-    <Pagina
-      titulo="Para quién"
-      intro="El rol define lo que ves. Una persona puede tener roles distintos en cada equipo."
-      nombre="NX/PUB-05-Para-quien"
-    >
-      <div className="grid gap-6 md:grid-cols-2">
-        {perfiles.map(([id, I, t, l]) => (
-          <section key={id} id={id} className="scroll-mt-24 rounded-[16px] border border-line p-6">
-            <I className="size-7 text-brand" aria-hidden />
-            <h2 className="mt-3 text-[22px]">{t}</h2>
-            <ul className="mt-3 space-y-2">
-              {l.map((x) => (
-                <li key={x} className="flex gap-2 text-sm">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok-text" aria-hidden />
-                  {x}
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/registro"
-              className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-brand"
-            >
-              Crear cuenta <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </section>
-        ))}
-      </div>
     </Pagina>
   );
 }
