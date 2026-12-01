@@ -40,7 +40,12 @@ const rutas: RouteObject[] = [
             path: 'whatsapp-info',
             element: <Navigate to="/caracteristicas#caracteristicas-whatsapp" replace />,
           },
-          { path: 'para-quien', lazy: diferida(publico, (m) => m.ParaQuien) },
+          // «Para quién» también pasó a ser un ítem de Características; la dirección vieja sigue
+          // funcionando.
+          {
+            path: 'para-quien',
+            element: <Navigate to="/caracteristicas#caracteristicas-para-quien" replace />,
+          },
           { path: 'ayuda', lazy: diferida(publico, (m) => m.AyudaCentro) },
           { path: 'ayuda/:articulo', lazy: diferida(publico, (m) => m.AyudaArticulo) },
           { path: 'contacto', lazy: diferida(publico, (m) => m.Contacto) },
